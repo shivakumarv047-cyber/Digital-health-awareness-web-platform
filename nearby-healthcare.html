@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Nearby Healthcare Finder</title>
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet/dist/leaflet.css"
+/>
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #e0f7fa;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+  }
+  .container {
+    max-width: 700px;
+    width: 90%;
+    background: #ffffff;
+    margin: 40px 0;
+    padding: 30px 40px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 150, 136, 0.2);
+    text-align: center;
+  }
+  h1 {
+    margin-bottom: 12px;
+    color: #00796b;
+    font-weight: 900;
+    font-size: 2.8rem;
+    background: linear-gradient(90deg, #00695c, #26a69a);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    user-select:none;
+  }
+  .dashboard-link {
+    margin-bottom: 25px;
+  }
+  .dashboard-link a {
+    display: inline-block;
+    padding: 12px 30px;
+    background: #26a69a;
+    color: white;
+    border-radius: 30px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 1.1rem;
+    box-shadow: 0 6px 14px rgba(38, 166, 154, 0.6);
+    transition: background 0.3s ease;
+    user-select:none;
+  }
+  .dashboard-link a:hover {
+    background: #00796b;
+    box-shadow: 0 8px 20px rgba(0, 121, 107, 0.7);
+  }
+  button#findHospitalsBtn {
+    background-color: #00897b;
+    color: white;
+    font-size: 1.2rem;
+    font-weight: 700;
+    padding: 14px 36px;
+    border: none;
+    border-radius: 32px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    box-shadow: 0 8px 25px rgba(0, 137, 123, 0.4);
+  }
+  button#findHospitalsBtn:hover {
+    background-color: #004d40;
+    box-shadow: 0 10px 30px rgba(0, 77, 64, 0.7);
+  }
+  #map {
+    margin-top: 28px;
+    height: 420px;
+    border-radius: 20px;
+    box-shadow: 0 6px 25px rgba(0, 150, 136, 0.3);
+    user-select:none;
+  }
+  #message {
+    margin-top: 22px;
+    font-size: 1.1rem;
+    color: #d32f2f;
+    min-height: 1.5em;
+    user-select: none;
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>Nearby Healthcare Finder</h1>
+
+    <div class="dashboard-link">
+      <a href="dashboard.html">&larr; Go to Dashboard</a>
+    </div>
+
+    <button id="findHospitalsBtn">Find Nearby Hospitals</button>
+    <div id="message"></div>
+    <div id="map" style="display: none"></div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script>
+    const btn = document.getElementById('findHospitalsBtn');
+    const message = document.getElementById('message');
+    const mapDiv = document.getElementById('map');
+    let map, userMarker, hospitalMarkers = [];
+
+    btn.addEventListener('click', () => {
+      message.textContent = '';
+      if (!navigator.geolocation) {
+        message.textContent = 'Geolocation is not supported by your browser.';
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = 'Locating...';
+
+      navigator.geolocation.getCurrentPosition(success, error, { timeout: 10000 });
+
+      function success(position) {
+        const lat = position.coords.latitude;
+        const lon = position.coords.longitude;
+
+        btn.textContent = 'Searching nearby hospitals...';
+        mapDiv.style.display = 'block';
+
+        if (!map) {
+          map = L.map('map').setView([lat, lon], 14);
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '© OpenStreetMap contributors',
+          }).addTo(map);
+
+          userMarker = L.circleMarker([lat, lon], {
+            radius: 10,
+            color: '#00796b',
+            fillColor: '#26a69a',
+            fillOpacity: 0.8,
+          }).addTo(map).bindPopup('You are here').openPopup();
+        } else {
+          map.setView([lat, lon], 14);
+          userMarker.setLatLng([lat, lon]).openPopup();
+          hospitalMarkers.forEach(marker => map.removeLayer(marker));
+          hospitalMarkers = [];
+        }
+
+        const query = `
+          [out:json][timeout:25];
+          (
+            node["amenity"="hospital"](around:3000,${lat},${lon});
+            way["amenity"="hospital"](around:3000,${lat},${lon});
+            relation["amenity"="hospital"](around:3000,${lat},${lon});
+          );
+          out center;
+        `;
+
+        fetch('https://overpass-api.de/api/interpreter', {
+          method: 'POST',
+          body: query,
+          headers: { 'Content-Type': 'text/plain' },
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (!data.elements || data.elements.length === 0) {
+            message.textContent = 'No nearby hospitals found within 3 km.';
+            btn.disabled = false;
+            btn.textContent = 'Find Nearby Hospitals';
+            return;
+          }
+          message.textContent = `Found ${data.elements.length} nearby hospital(s). Click markers for details.`;
+
+          data.elements.forEach(el => {
+            const latLon = el.type === 'node' ? { lat: el.lat, lon: el.lon } :
+                           (el.type === 'way' || el.type === 'relation') ? { lat: el.center.lat, lon: el.center.lon } : null;
+            if (!latLon) return;
+
+            const name = el.tags && el.tags.name ? el.tags.name : 'Unnamed Hospital';
+
+            const addressParts = [];
+            if (el.tags) {
+              if (el.tags['addr:street']) addressParts.push(el.tags['addr:street']);
+              if (el.tags['addr:housenumber']) addressParts.push(el.tags['addr:housenumber']);
+              if (el.tags['addr:city']) addressParts.push(el.tags['addr:city']);
+            }
+            const address = addressParts.join(', ');
+
+            const marker = L.marker([latLon.lat, latLon.lon])
+              .addTo(map)
+              .bindPopup(`<strong>${name}</strong><br/>${address || ''}`);
+            hospitalMarkers.push(marker);
+          });
+
+          btn.disabled = false;
+          btn.textContent = 'Find Nearby Hospitals';
+        })
+        .catch(() => {
+          message.textContent = 'Error fetching hospital data.';
+          btn.disabled = false;
+          btn.textContent = 'Find Nearby Hospitals';
+        });
+      }
+
+      function error(err) {
+        switch (err.code) {
+          case err.PERMISSION_DENIED:
+            message.textContent = 'Permission denied. Please allow location access.';
+            break;
+          case err.POSITION_UNAVAILABLE:
+            message.textContent = 'Location information is unavailable.';
+            break;
+          case err.TIMEOUT:
+            message.textContent = 'Location request timed out.';
+            break;
+          default:
+            message.textContent = 'An unknown error occurred.';
+            break;
+        }
+        btn.disabled = false;
+        btn.textContent = 'Find Nearby Hospitals';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dashboard - Digital Health Awareness</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #67b26f, #4ca2cd);
+            margin: 0;
+            min-height: 100vh;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        header {
+            text-align: center;
+            padding: 40px 20px 20px;
+            width: 100%;
+            max-width: 960px;
+        }
+        header h1 {
+            font-size: 3rem;
+            margin: 0;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+        header p {
+            font-size: 1.25rem;
+            font-weight: 400;
+            margin-top: 8px;
+            color: #dcedc8cc;
+        }
+        .welcome {
+            margin-top: 15px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #c0e4a6;
+        }
+        .topics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 30px;
+            max-width: 960px;
+            width: 95%;
+            margin: 40px auto 60px;
+        }
+        .topic-box {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 18px;
+            box-shadow: 0 8px 24px 0 rgba(0,0,0,0.15);
+            padding: 30px 20px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s ease, transform 0.3s ease;
+            font-size: 1.3rem;
+            font-weight: 600;
+            text-align: center;
+            color: #f1f8e9;
+            user-select: none;
+        }
+        .topic-box:hover {
+            background: #aed581ff;
+            color: #2e7d32;
+            transform: scale(1.1);
+            box-shadow: 0 12px 28px 0 rgba(46,125,50,0.5);
+        }
+        .topic-icon {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2));
+        }
+        button.logout {
+            background: #f44336;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 28px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-bottom: 40px;
+            box-shadow: 0 4px 15px rgba(244,67,54,0.6);
+            transition: background 0.3s ease;
+        }
+        button.logout:hover {
+            background: #c62828;
+        }
+        @media (max-width: 500px) {
+            header h1 {
+                font-size: 2rem;
+            }
+            .topic-box {
+                font-size: 1.1rem;
+                padding: 25px 15px;
+            }
+            .topic-icon {
+                font-size: 2.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Digital Health Awareness</h1>
+    <p>Empowering communities with reliable health knowledge</p>
+    <div class="welcome" id="welcomeMsg"></div>
+</header>
+
+<div class="topics">
+    <div class="topic-box" onclick="navigateTo('health-tips.html')" tabindex="0" role="button" aria-label="Health Tips">
+        <div class="topic-icon">🩺</div>
+        Health Tips
+    </div>
+    <div class="topic-box" onclick="navigateTo('nearby-healthcare.html')" tabindex="0" role="button" aria-label="Nearby Healthcare">
+        <div class="topic-icon">🏥</div>
+        Nearby Healthcare
+    </div>
+    <div class="topic-box" onclick="navigateTo('vaccination.html')" tabindex="0" role="button" aria-label="Vaccination Schedule">
+        <div class="topic-icon">💉</div>
+        Vaccination Schedule
+    </div>
+    <div class="topic-box" onclick="navigateTo('symptom_checker.html')" tabindex="0" role="button" aria-label="Symptom Checker">
+        <div class="topic-icon">🔍</div>
+        Symptom Checker
+    </div>
+</div>
+
+<button class="logout" onclick="logout()">Logout</button>
+
+<script>
+    function navigateTo(page) {
+        window.location.href = page;
+    }
+    function logout() {
+        localStorage.removeItem('username');
+        window.location.href = "login.html";
+    }
+    const username = localStorage.getItem('username');
+    const welcomeMsg = document.getElementById('welcomeMsg');
+    if(!username) {
+        window.location.href = "login.html";
+    } else {
+        welcomeMsg.textContent = "Welcome, " + username + "!";
+    }
+</script>
+
+</body>
+</html>

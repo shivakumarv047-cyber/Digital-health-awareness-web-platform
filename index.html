@@ -1,0 +1,37 @@
+// Store unauthorized logs persistently in sessionStorage
+function logUnauthorizedAttempt(username) {
+  const time = new Date().toLocaleString();
+  const risk = aiRiskScoreUnauthorizedAttempt(username);
+  const userDisplay = username || "(empty username)";
+  const logEntry = { time, username: userDisplay, riskScore: risk };
+  
+  // Read existing log
+  let logArr = JSON.parse(sessionStorage.getItem("unauthorizedLog") || "[]");
+  logArr.unshift(logEntry); // prepend the newest
+  sessionStorage.setItem("unauthorizedLog", JSON.stringify(logArr));
+
+  // Also update visible log area
+  updateUnauthorizedLogUI();
+}
+
+// Log successful login attempts
+function logSuccessfulLogin(username, method) {
+  const time = new Date().toLocaleString();
+  const logEntry = { time, username, method };
+  
+  let logArr = JSON.parse(sessionStorage.getItem("loginLog") || "[]");
+  logArr.unshift(logEntry);
+  sessionStorage.setItem("loginLog", JSON.stringify(logArr));
+}
+
+// Update visible unauthorized attempts log on login page
+function updateUnauthorizedLogUI() {
+  const logContainer = document.getElementById("unauth-log-entries");
+  let logArr = JSON.parse(sessionStorage.getItem("unauthorizedLog") || "[]");
+  
+  if (logArr.length === 0) {
+    logContainer.textContent = "No unauthorized attempts detected yet.";
+    return;
+  }
+  logContainer.textContent = logArr.map(e => [${e.time}] User: "${e.username}", Risk: ${e.riskScore}).join("\n");
+}

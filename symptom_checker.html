@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Symptom Checker</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
+
+  body {
+    font-family: 'Roboto', sans-serif;
+    background: #f6f8fa;
+    margin: 0;
+    padding: 0;
+    color: #444;
+  }
+  .container {
+    max-width: 720px;
+    margin: 50px auto;
+    background: #ffffff;
+    box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+    border-radius: 14px;
+    padding: 30px 40px;
+  }
+  h1 {
+    text-align: center;
+    font-weight: 900;
+    font-size: 2.8rem;
+    background: linear-gradient(90deg, #ff6a00, #ee0979, #ff6a00);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 15px;
+    user-select:none;
+  }
+  p.description {
+    text-align: center;
+    font-size: 1.15rem;
+    color: #666;
+    margin-top: 0;
+    margin-bottom: 30px;
+  }
+  .dashboard-link {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+  .dashboard-link a {
+    display: inline-block;
+    padding: 12px 28px;
+    background: #0077ff;
+    color: white;
+    border-radius: 30px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 1.1rem;
+    box-shadow: 0 4px 8px rgba(0, 119, 255, 0.5);
+    transition: background 0.25s ease;
+    user-select:none;
+  }
+  .dashboard-link a:hover {
+    background: #005fcc;
+    box-shadow: 0 6px 12px rgba(0, 95, 204, 0.6);
+  }
+  .problems-btns {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  .problems-btns button {
+    background: #ff9f43;
+    border: none;
+    border-radius: 28px;
+    padding: 14px 28px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #fff;
+    cursor: pointer;
+    transition: background 0.3s ease, transform 0.2s ease;
+    min-width: 140px;
+    user-select:none;
+    box-shadow: 0 4px 10px rgba(255, 159, 67, 0.5);
+  }
+  .problems-btns button:hover,
+  .problems-btns button.active {
+    background: #ee6c20;
+    box-shadow: 0 6px 15px rgba(238, 108, 32, 0.6);
+    transform: scale(1.05);
+  }
+  form.symptoms-section {
+    margin-top: 35px;
+    background: #f2f6ff;
+    padding: 25px 30px;
+    border-radius: 15px;
+    display: none;
+    box-shadow: inset 0 0 8px rgba(0,0,0,0.05);
+  }
+  form.symptoms-section.active {
+    display: block;
+  }
+  form h2 {
+    margin-top: 0;
+    font-weight: 700;
+    font-size: 1.6rem;
+    color: #34495e;
+    user-select:none;
+  }
+  .symptom-question label {
+    display: block;
+    font-weight: 600;
+    font-size: 1rem;
+    margin: 12px 0 6px 0;
+    cursor: pointer;
+    user-select:none;
+  }
+  input[type="checkbox"] {
+    margin-right: 12px;
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+  }
+  button.submit-btn {
+    margin-top: 28px;
+    width: 100%;
+    max-width: 280px;
+    padding: 14px 0;
+    background: #00b894;
+    border:none;
+    border-radius: 28px;
+    color: white;
+    font-weight: 800;
+    font-size: 1.15rem;
+    cursor: pointer;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    box-shadow: 0 5px 13px rgba(0,184,148,0.5);
+    transition: background 0.3s ease, transform 0.25s ease;
+    user-select:none;
+  }
+  button.submit-btn:hover {
+    background: #019875;
+    box-shadow: 0 7px 16px rgba(1,152,117,0.7);
+    transform: scale(1.05);
+  }
+  #result {
+    margin-top: 36px;
+    padding: 25px 30px;
+    border-radius: 15px;
+    font-weight: 700;
+    font-size: 1.15rem;
+    line-height: 1.5;
+    user-select:none;
+  }
+  #result.consult {
+    background-color: #ffe6e6;
+    color: #c0392b;
+    border: 2px solid #e74c3c;
+  }
+  #result.home {
+    background-color: #e6f7e6;
+    color: #27ae60;
+    border: 2px solid #2ecc71;
+  }
+  .tips {
+    margin-top: 15px;
+    background: #d4edda;
+    border-left: 6px solid #28a745;
+    padding: 15px 20px;
+    font-weight: 500;
+    font-size: 1rem;
+    color: #155724;
+    border-radius: 12px;
+    user-select:none;
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>Symptom Checker</h1>
+
+    <div class="dashboard-link">
+      <a href="dashboard.html">&larr; Go to Dashboard</a>
+    </div>
+
+    <p class="description">Select a health problem below, then check related symptoms to get tailored advice.</p>
+
+    <div class="problems-btns">
+      <button data-problem="fever" aria-label="Select Fever">Fever</button>
+      <button data-problem="headache" aria-label="Select Headache">Headache</button>
+      <button data-problem="stomach-pain" aria-label="Select Stomach Pain">Stomach Pain</button>
+    </div>
+
+    <!-- Fever Symptoms -->
+    <form id="fever-form" class="symptoms-section" aria-label="Fever symptoms form">
+      <h2>Fever Symptoms</h2>
+      <div class="symptom-question">
+        <label><input type="checkbox" name="feverSymptoms" value="cough" /> Cough</label>
+        <label><input type="checkbox" name="feverSymptoms" value="cold" /> Cold</label>
+        <label><input type="checkbox" name="feverSymptoms" value="fatigue" /> Fatigue</label>
+        <label><input type="checkbox" name="feverSymptoms" value="headache" /> Headache</label>
+        <label><input type="checkbox" name="feverSymptoms" value="chills" /> Chills</label>
+      </div>
+      <button type="submit" class="submit-btn">Get Advice</button>
+    </form>
+
+    <!-- Headache Symptoms -->
+    <form id="headache-form" class="symptoms-section" aria-label="Headache symptoms form">
+      <h2>Headache Symptoms</h2>
+      <div class="symptom-question">
+        <label><input type="checkbox" name="headacheSymptoms" value="stress" /> Stress</label>
+        <label><input type="checkbox" name="headacheSymptoms" value="eye-strain" /> Eye Strain</label>
+        <label><input type="checkbox" name="headacheSymptoms" value="fever" /> Fever</label>
+        <label><input type="checkbox" name="headacheSymptoms" value="sinus" /> Sinus Congestion</label>
+        <label><input type="checkbox" name="headacheSymptoms" value="dehydration" /> Dehydration</label>
+      </div>
+      <button type="submit" class="submit-btn">Get Advice</button>
+    </form>
+
+    <!-- Stomach Pain Symptoms -->
+    <form id="stomach-pain-form" class="symptoms-section" aria-label="Stomach pain symptoms form">
+      <h2>Stomach Pain Symptoms</h2>
+      <div class="symptom-question">
+        <label><input type="checkbox" name="stomachSymptoms" value="nausea" /> Nausea</label>
+        <label><input type="checkbox" name="stomachSymptoms" value="vomiting" /> Vomiting</label>
+        <label><input type="checkbox" name="stomachSymptoms" value="diarrhea" /> Diarrhea</label>
+        <label><input type="checkbox" name="stomachSymptoms" value="cramps" /> Cramps</label>
+        <label><input type="checkbox" name="stomachSymptoms" value="loss-of-appetite" /> Loss of Appetite</label>
+      </div>
+      <button type="submit" class="submit-btn">Get Advice</button>
+    </form>
+
+    <div id="result" role="alert" aria-live="polite" style="display:none;"></div>
+  </div>
+
+<script>
+  const problemButtons = document.querySelectorAll('.problems-btns button');
+  const symptomForms = document.querySelectorAll('.symptoms-section');
+  const resultDiv = document.getElementById('result');
+  let selectedProblem = '';
+
+  problemButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectedProblem = btn.getAttribute('data-problem');
+      resultDiv.style.display = 'none';
+      resultDiv.textContent = '';
+
+      problemButtons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      symptomForms.forEach(form => {
+        form.style.display = 'none';
+        form.classList.remove('active');
+      });
+      document.getElementById(selectedProblem + '-form').style.display = 'block';
+      document.getElementById(selectedProblem + '-form').classList.add('active');
+    });
+  });
+
+  const adviceData = {
+    fever: {
+      tips: [
+        "Drink plenty of fluids like water and herbal teas.",
+        "Rest as much as possible to help your body fight infection.",
+        "Use a cool compress to reduce fever.",
+        "Avoid heavy meals, eat light and nutritious food."
+      ],
+      consultSymptoms: ['cough', 'cold', 'chills', 'severe'],
+      consultAdvice: "You should consult a doctor immediately if you experience persistent cough, chills, or very high fever."
+    },
+    headache: {
+      tips: [
+        "Take breaks from screen time to reduce eye strain.",
+        "Stay hydrated and avoid skipping meals.",
+        "Try relaxation techniques like deep breathing or meditation.",
+        "Use over-the-counter painkillers if needed, following instructions."
+      ],
+      consultSymptoms: ['fever', 'severe', 'persistent'],
+      consultAdvice: "Consult a doctor if headache is severe, persistent, or accompanied by fever."
+    },
+    'stomach-pain': {
+      tips: [
+        "Drink clear fluids and avoid solid food until nausea passes.",
+        "Eat bland foods such as bananas, rice, applesauce, and toast (BRAT diet).",
+        "Avoid caffeine, alcohol, and spicy foods.",
+        "Rest and avoid strenuous activity."
+      ],
+      consultSymptoms: ['vomiting', 'diarrhea', 'severe', 'persistent'],
+      consultAdvice: "Seek medical help if vomiting or diarrhea lasts more than 2 days, or if pain is severe."
+    }
+  };
+
+  symptomForms.forEach(form => {
+    form.addEventListener('submit', function(event) {
+      event.preventDefault();
+
+      const selectedSymptoms = [];
+      form.querySelectorAll('input[type="checkbox"]:checked').forEach(chk => {
+        selectedSymptoms.push(chk.value);
+      });
+
+      if (selectedSymptoms.length === 0) {
+        resultDiv.style.display = 'block';
+        resultDiv.className = '';
+        resultDiv.style.color = '#d32f2f';
+        resultDiv.textContent = 'Please select at least one symptom.';
+        return;
+      }
+
+      const data = adviceData[selectedProblem];
+      const needsConsult = selectedSymptoms.some(symptom => data.consultSymptoms.includes(symptom));
+
+      resultDiv.style.display = 'block';
+
+      if (needsConsult) {
+        resultDiv.className = 'result consult';
+        resultDiv.innerHTML = `<strong>Important:</strong> ${data.consultAdvice}<div class="tips"><strong>Home Tips:</strong><ul>${data.tips.map(tip => `<li>${tip}</li>`).join('')}</ul></div>`;
+      } else {
+        resultDiv.className = 'result home';
+        resultDiv.innerHTML = `<strong>Suggestion:</strong> Your symptoms appear mild. You can try the following home remedies and monitor your condition.<div class="tips"><ul>${data.tips.map(tip => `<li>${tip}</li>`).join('')}</ul></div>`;
+      }
+    });
+  });
+</script>
+</body>
+</html>
